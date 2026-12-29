@@ -31,15 +31,15 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 # Tauri (used only by the desktop host)
-tauri = { version = "2.12.5", features = [] }
-tauri-build = "2.7.4"
+tauri = { version = "2.13.1", features = [] }
+tauri-build = "2.8.1"
 
 # Phase 2 — image pipeline + state + dialog
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 fast_image_resize = "6"
 sha2 = "0.11"
 dirs = "7"
-tauri-plugin-dialog = "2.8.4"
+tauri-plugin-dialog = "2.9.0"
 
 # Phase 3 — HTTP client for OSM tile fetch (pfp-tiles)
 # Note: reqwest 0.13.x renamed the rustls-only feature from `rustls-tls` (0.12) to `rustls` (0.13).

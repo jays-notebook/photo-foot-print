@@ -62,17 +62,11 @@ do not require or upload private photo fixtures.
 - `cargo audit` checks the entire lockfile without advisory exceptions. Any
   vulnerability fails CI. Warnings remain visible for review.
 
-## Rust warnings reviewed on 2026-12-29
-
-The lockfile includes two unmaintained crates,
-[`chrono`](https://rustsec.org/advisories/RUSTSEC-2026-0543.html) and
-[`proc-macro-error`](https://rustsec.org/advisories/RUSTSEC-2024-0370.html),
-and an [iterator safety issue in `glib`](https://rustsec.org/advisories/RUSTSEC-2024-0429.html).
-All three are absent from the dependency trees for macOS (arm64 and x86_64)
-and Windows (x64). Check for upstream replacements and reassess these
-warnings before adding another target.
-
 ## Upgrade verification
+
+When updating Tauri, follow its [version compatibility rules](https://v2.tauri.app/develop/updating-dependencies/).
+Keep `tauri` and `@tauri-apps/api` on the same major and minor version.
+Match the Rust and npm dialog plugin versions exactly in both lockfiles.
 
 Run frontend checks/tests/build, Rust workspace tests, rustfmt, Clippy with
 warnings denied, a local macOS Tauri build, and the Windows native CI described

@@ -118,7 +118,7 @@ Write-Host "Verified all $iconCount application icon frames against the source I
 
 # Model the unsigned NSIS patch without changing the build output on disk.
 # Tauri replaces this fixed-length marker, packages the EXE, then restores it:
-# https://github.com/tauri-apps/tauri/blob/tauri-cli-v2.12.4/crates/tauri-bundler/src/bundle.rs
+# https://github.com/tauri-apps/tauri/blob/tauri-cli-v2.13.1/crates/tauri-bundler/src/bundle.rs
 # Latin1 preserves each byte as one character, keeping IndexOf offsets exact.
 # Signed packages require separate validation because signing also changes bytes.
 $bundleMarker = '__TAURI_BUNDLE_TYPE_VAR_UNK'
