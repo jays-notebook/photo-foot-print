@@ -4,6 +4,8 @@
 use pfp_exif::{read_detail, read_summary, write_metadata, CaptureTimeChange};
 use pfp_photos::{cache, list_folder, thumbnail::decode_resize_encode};
 
+#[path = "../../../tests/support/jpeg.rs"]
+mod jpeg;
 #[path = "../../../tests/support/synthetic_jpeg.rs"]
 mod synthetic_jpeg;
 
@@ -41,7 +43,8 @@ fn metadata_save_and_relist_preserve_compressed_image_bytes() {
     let photo = folder.join("필름 사진 02.jpg");
     synthetic_jpeg::write_jpeg(&photo, 384, 192);
     let original = std::fs::read(&photo).unwrap();
-    let original_scan = jpeg_scan(&original);
+    assert!(original.ends_with(&[0xff, 0xd9]));
+    let original_scan = jpeg::scan(&original);
     assert!(!read_summary(&photo).unwrap().has_gps);
     assert!(read_detail(&photo).unwrap().capture_time.is_none());
 
@@ -74,7 +77,7 @@ fn metadata_save_and_relist_preserve_compressed_image_bytes() {
         assert_eq!(listing.items[0].capture_time.as_deref(), expected_time);
 
         let saved = std::fs::read(&photo).unwrap();
-        let saved_scan = jpeg_scan(&saved);
+        let saved_scan = jpeg::scan(&saved);
         assert!(
             saved_scan == original_scan,
             "compressed scan changed: original {} bytes, saved {} bytes, capture time {expected_time:?}",
@@ -84,24 +87,4 @@ fn metadata_save_and_relist_preserve_compressed_image_bytes() {
         let decoded = image::load_from_memory(&saved).expect("decode saved photo");
         assert_eq!((decoded.width(), decoded.height()), (384, 192));
     }
-}
-
-/// Parse header segment lengths so a marker-looking byte in metadata cannot
-/// be mistaken for the start of the compressed scan. The fixture is baseline JPEG.
-/// Keep the complete suffix: this encoder adds no trailer, so new bytes after EOI
-/// are also a regression (for example, a missing truncation after shrinking EXIF).
-fn jpeg_scan(bytes: &[u8]) -> &[u8] {
-    assert!(bytes.starts_with(&[0xff, 0xd8]));
-    assert!(bytes.ends_with(&[0xff, 0xd9]));
-    let mut offset = 2;
-    while offset + 4 <= bytes.len() {
-        assert_eq!(bytes[offset], 0xff, "invalid JPEG header marker");
-        if bytes[offset + 1] == 0xda {
-            return &bytes[offset..];
-        }
-        let length = u16::from_be_bytes([bytes[offset + 2], bytes[offset + 3]]) as usize;
-        assert!(length >= 2 && offset + 2 + length <= bytes.len());
-        offset += 2 + length;
-    }
-    panic!("synthetic JPEG has no compressed scan");
 }
