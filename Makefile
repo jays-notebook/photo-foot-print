@@ -36,9 +36,7 @@ audit-npm:
 	npm audit --audit-level=moderate
 
 audit-rust:
-	# Install cargo-audit first; see docs/SECURITY.md for these two XML exceptions.
-	# Raw `cargo audit` still reports them. Do not add blanket severity filters.
-	cargo audit --ignore RUSTSEC-2026-0194 --ignore RUSTSEC-2026-0195
+	cargo audit
 
 dev:
 	npm run tauri -- dev

@@ -30,11 +30,14 @@ use std::path::Path;
 use std::process::Command;
 
 mod common;
+#[path = "../../../tests/support/jpeg.rs"]
+mod jpeg;
 use common::scanner_fixtures as discover_fixtures;
 
 fn exiftool_g1(path: &Path) -> String {
+    // Rewriting an IFD can change tag order without changing any values.
     let out = Command::new("exiftool")
-        .args(["-a", "-G1", "-s", path.to_str().unwrap()])
+        .args(["-a", "-G1", "-s", "-sort", path.to_str().unwrap()])
         .output()
         .expect("exiftool not on PATH -- run `brew install exiftool` (see docs/FIXTURES.md)");
     assert!(
@@ -69,24 +72,15 @@ fn strip_expected_diffs(s: &str) -> String {
         .join("\n")
 }
 
-/// Read raw bytes from SOS marker (FF DA) to EOI marker (FF D9), inclusive.
-/// This is the compressed image-data region a write must NOT touch (EXIF-09).
-fn read_image_data(p: &Path) -> Vec<u8> {
-    let bytes = std::fs::read(p).unwrap();
-    let sos = find_marker(&bytes, 0xDA).expect("SOS marker (FF DA) not found");
-    let eoi = find_marker(&bytes[sos..], 0xD9).expect("EOI marker (FF D9) not found") + sos;
-    bytes[sos..=eoi + 1].to_vec()
-}
-
-fn find_marker(bytes: &[u8], marker: u8) -> Option<usize> {
-    let mut i = 0;
-    while i + 1 < bytes.len() {
-        if bytes[i] == 0xFF && bytes[i + 1] == marker {
-            return Some(i);
-        }
-        i += 1;
-    }
-    None
+#[test]
+fn image_data_skips_the_embedded_thumbnail() {
+    let thumbnail = b"\xff\xd8\xff\xda\x00\x02thumb\xff\xd9";
+    let main_scan = b"\xff\xda\x00\x02main\xff\xd9";
+    let mut jpeg = b"\xff\xd8\xff\xe1".to_vec();
+    jpeg.extend(((thumbnail.len() + 2) as u16).to_be_bytes());
+    jpeg.extend(thumbnail);
+    jpeg.extend(main_scan);
+    assert_eq!(jpeg::scan(&jpeg), main_scan);
 }
 
 fn check_one(path: &Path) {
@@ -97,16 +91,16 @@ fn check_one(path: &Path) {
     std::fs::copy(path, &work).unwrap();
 
     let before = exiftool_g1(&work);
-    let before_image_bytes = read_image_data(&work);
+    let before_image_bytes = std::fs::read(&work).unwrap();
 
     pfp_exif::write_gps(&work, 35.6586, 139.7454, None, None).expect("write_gps");
 
     let after = exiftool_g1(&work);
-    let after_image_bytes = read_image_data(&work);
+    let after_image_bytes = std::fs::read(&work).unwrap();
 
     // EXIF-09: compressed image data byte-identical.
-    assert_eq!(
-        before_image_bytes, after_image_bytes,
+    assert!(
+        jpeg::scan(&before_image_bytes) == jpeg::scan(&after_image_bytes),
         "[{label}] compressed image data changed after EXIF write (EXIF-09 violated)"
     );
 
@@ -194,14 +188,16 @@ fn capture_time_edits_preserve_unrelated_metadata_and_image_bytes() {
         let work = dir.path().join("photo.jpg");
         std::fs::copy(path, &work).unwrap();
         let before = without_capture_time(&exiftool_g1(&work));
-        let image = read_image_data(&work);
+        let image = std::fs::read(&work).unwrap();
+        let scan = jpeg::scan(&image);
         for change in [
             CaptureTimeChange::Set("1990:01:02 03:04:05".into()),
             CaptureTimeChange::Remove,
         ] {
             write_metadata(&work, 37.0, 127.0, None, change).unwrap();
             assert_eq!(without_capture_time(&exiftool_g1(&work)), before);
-            assert_eq!(read_image_data(&work), image);
+            let saved = std::fs::read(&work).unwrap();
+            assert!(jpeg::scan(&saved) == scan, "JPEG scan data changed");
         }
         assert!(pfp_exif::read_detail(&work).unwrap().capture_time.is_none());
     }
