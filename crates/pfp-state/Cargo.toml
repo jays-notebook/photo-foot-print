@@ -12,6 +12,3 @@ serde_json = { workspace = true }
 dirs = { workspace = true }
 thiserror = { workspace = true }
 tempfile = { workspace = true }   # used by save() for atomic sibling tempfile
-
-[dev-dependencies]
-tempfile = { workspace = true }

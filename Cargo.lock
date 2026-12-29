@@ -2476,7 +2476,6 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 name = "pfp-exif"
 version = "1.1.1"
 dependencies = [
- "anyhow",
  "kamadak-exif",
  "libc",
  "little_exif",
@@ -2589,7 +2588,6 @@ dependencies = [
  "rfd 0.17.2",
  "serde",
  "serde_json",
- "sha2",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
