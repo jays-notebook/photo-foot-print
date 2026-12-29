@@ -9,7 +9,6 @@ rust-version.workspace = true
 [dependencies]
 little_exif = { workspace = true }
 thiserror = { workspace = true }
-anyhow = { workspace = true }
 serde = { workspace = true }
 tempfile = { workspace = true }   # Plan 03: sibling NamedTempFile in atomic::write_via_temp
 
@@ -28,4 +27,3 @@ fault-injection = []
 
 [dev-dependencies]
 kamadak-exif = { workspace = true }   # cross-check reader for round_trip integration test
-tempfile = { workspace = true }       # round_trip + makernote_diff create temp working JPEGs

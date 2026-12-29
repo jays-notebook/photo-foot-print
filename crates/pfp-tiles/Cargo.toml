@@ -8,13 +8,12 @@ rust-version.workspace = true
 
 [dependencies]
 reqwest = { workspace = true }
-tokio = { version = "1", features = ["sync", "time", "rt"] }
+tokio = { version = "1", features = ["sync", "rt"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 tempfile = { workspace = true }
 
 [dev-dependencies]
-tempfile = { workspace = true }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1", features = ["macros", "time"] }
 httpmock = "0.9"
