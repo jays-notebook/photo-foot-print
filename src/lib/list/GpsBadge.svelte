@@ -5,7 +5,7 @@
   let { hasGps }: Props = $props();
 </script>
 
-<span class="badge" class:has={hasGps}>
+<span class={["badge", { has: hasGps }]}>
   {hasGps ? "HAS GPS" : "MISSING GPS"}
 </span>
 

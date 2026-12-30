@@ -24,11 +24,11 @@
 <dl class="readout">
   <div class="row">
     <dt>Latitude</dt>
-    <dd class:muted={!meta.gps}>{latText}</dd>
+    <dd class={{ muted: !meta.gps }}>{latText}</dd>
   </div>
   <div class="row">
     <dt>Longitude</dt>
-    <dd class:muted={!meta.gps}>{lngText}</dd>
+    <dd class={{ muted: !meta.gps }}>{lngText}</dd>
   </div>
   {#if altText}
     <div class="row">
@@ -38,7 +38,7 @@
   {/if}
   <div class="row">
     <dt>Captured</dt>
-    <dd class:muted={!meta.capture_time}>{captureText}</dd>
+    <dd class={{ muted: !meta.capture_time }}>{captureText}</dd>
   </div>
 </dl>
 
