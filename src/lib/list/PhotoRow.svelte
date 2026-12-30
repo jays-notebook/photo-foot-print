@@ -39,8 +39,7 @@
 </script>
 
 <div
-  class="row"
-  class:selected
+  class={["row", { selected }]}
   role="option"
   aria-selected={selected}
   aria-label={ariaName}
@@ -68,7 +67,7 @@
       width="48"
       height="48"
       loading="lazy"
-      class:loaded
+      class={{ loaded }}
       onload={() => (loaded = true)}
       onerror={() => (loaded = false)}
     />
